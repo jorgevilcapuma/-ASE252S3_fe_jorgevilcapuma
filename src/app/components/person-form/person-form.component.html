@@ -1,0 +1,53 @@
+<div class="wrap">
+  <a class="back" routerLink="/personas">← Volver a la lista de personas</a>
+  <h1>{{ isEdit ? 'Editar persona' : 'Nueva persona' }}</h1>
+  <p class="subtitle">Los campos marcados con <span class="req">*</span> son obligatorios.</p>
+
+  <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (serverError()) {
+      <div class="alert">{{ serverError() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="hint">Cargando datos…</p>
+    } @else {
+      <div class="field full">
+        <label for="name">Nombre completo <span class="req">*</span></label>
+        <input id="name" class="input" formControlName="name" maxlength="100"
+               placeholder="Ej.: Juan Pérez López" [class.invalid]="invalid('name')">
+        @if (invalid('name')) { <span class="error">{{ message('name') }}</span> }
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="document">Documento <span class="req">*</span></label>
+          <input id="document" class="input" formControlName="document" maxlength="15" inputmode="numeric"
+                 placeholder="Ej.: 70123456" [class.invalid]="invalid('document')">
+          @if (invalid('document')) { <span class="error">{{ message('document') }}</span> }
+          @else { <span class="hint">Solo números, 8 a 15 dígitos.</span> }
+        </div>
+
+        <div class="field">
+          <label for="phoneNumber">Teléfono</label>
+          <input id="phoneNumber" class="input" formControlName="phoneNumber" maxlength="15" inputmode="tel"
+                 placeholder="Ej.: 987654321" [class.invalid]="invalid('phoneNumber')">
+          @if (invalid('phoneNumber')) { <span class="error">{{ message('phoneNumber') }}</span> }
+        </div>
+      </div>
+
+      <div class="field full">
+        <label for="address">Dirección</label>
+        <input id="address" class="input" formControlName="address" maxlength="100"
+               placeholder="Ej.: Av. Lima 123" [class.invalid]="invalid('address')">
+        @if (invalid('address')) { <span class="error">{{ message('address') }}</span> }
+      </div>
+
+      <div class="form-actions">
+        <a class="btn" routerLink="/personas">Cancelar</a>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : (isEdit ? 'Actualizar' : 'Registrar') }}
+        </button>
+      </div>
+    }
+  </form>
+</div>

@@ -1,0 +1,110 @@
+<section class="header">
+  <div>
+    <h1>Registro de personas</h1>
+    <p class="subtitle">Registra, edita, elimina y restaura las personas almacenadas en SQL Server.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/personas/nueva">+ Nueva persona</a>
+</section>
+
+<div class="card panel">
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab" [class.active]="tab() === 'active'" (click)="changeTab('active')">Activas</button>
+      <button class="tab" [class.active]="tab() === 'deleted'" (click)="changeTab('deleted')">Eliminadas</button>
+    </div>
+    <input class="input search" type="search" placeholder="Buscar por nombre, documento, teléfono o dirección…"
+           [value]="search()" (input)="onSearch($any($event.target).value)">
+    <div class="actions">
+      <label class="btn" [class.disabled]="busy()">
+        Importar CSV / Excel
+        <input type="file" accept=".csv,.xlsx" hidden (change)="onImport($event)">
+      </label>
+      <button class="btn" (click)="exportPdf()" [disabled]="busy()">Exportar PDF</button>
+      <button class="btn" (click)="exportExcel()" [disabled]="busy()">Exportar Excel</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Documento</th>
+          <th>Teléfono</th>
+          <th>Dirección</th>
+          <th>Estado</th>
+          <th class="right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="7" class="empty">Cargando…</td></tr>
+        } @else {
+          @for (p of paged(); track p.personId) {
+            <tr>
+              <td class="muted">{{ p.personId }}</td>
+              <td class="strong">{{ p.name }}</td>
+              <td>{{ p.document }}</td>
+              <td>{{ p.phoneNumber || '—' }}</td>
+              <td>{{ p.address || '—' }}</td>
+              <td>
+                @if (p.status === 1) {
+                  <span class="badge badge-green">Activo</span>
+                } @else {
+                  <span class="badge badge-red">Eliminado</span>
+                }
+              </td>
+              <td class="right">
+                @if (p.status === 1) {
+                  <a class="btn btn-sm" [routerLink]="['/personas', p.personId, 'editar']">Editar</a>
+                  <button class="btn btn-sm btn-danger" (click)="askDelete(p)">Eliminar</button>
+                } @else {
+                  <button class="btn btn-sm btn-success" (click)="restore(p)">Restaurar</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty">
+                @if (search()) {
+                  No hay resultados para la búsqueda.
+                } @else if (tab() === 'active') {
+                  No hay personas activas.
+                } @else {
+                  No hay personas eliminadas.
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    <span class="muted">Mostrando {{ rangeStart() }}–{{ rangeEnd() }} de {{ filtered().length }} personas</span>
+    <div class="pager-controls">
+      <button class="btn btn-sm" (click)="goTo(page() - 1)" [disabled]="page() === 1">‹ Anterior</button>
+      <span>Página {{ page() }} de {{ totalPages() }}</span>
+      <button class="btn btn-sm" (click)="goTo(page() + 1)" [disabled]="page() === totalPages()">Siguiente ›</button>
+    </div>
+  </div>
+</div>
+
+@if (confirmTarget(); as target) {
+  <div class="overlay" (click)="confirmTarget.set(null)">
+    <div class="card modal" (click)="$event.stopPropagation()">
+      <h3>¿Eliminar a {{ target.name }}?</h3>
+      <p class="muted">El registro pasará a la pestaña «Eliminadas» y podrás restaurarlo cuando quieras.</p>
+      <div class="modal-actions">
+        <button class="btn" (click)="confirmTarget.set(null)">Cancelar</button>
+        <button class="btn btn-danger" (click)="confirmDelete()">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as t) {
+  <div class="toast" [class.toast-success]="t.type === 'success'" [class.toast-error]="t.type === 'error'">{{ t.text }}</div>
+}

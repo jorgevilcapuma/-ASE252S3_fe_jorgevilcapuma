@@ -1,0 +1,8 @@
+.wrap { max-width: 640px; margin: 0 auto; }
+.back { display: inline-block; color: var(--navy); font-size: 13px; margin-bottom: 8px; }
+.req { color: var(--red); }
+.form { margin-top: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.alert { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; font-weight: 600; }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
